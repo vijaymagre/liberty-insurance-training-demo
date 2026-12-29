@@ -1,0 +1,13 @@
+{
+  "title": "Insurance Demo API",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "type": "stat",
+      "title": "API process up",
+      "targets": [{"expr": "insurance_demo_up", "refId": "A"}],
+      "gridPos": {"h": 5, "w": 6, "x": 0, "y": 0}
+    }
+  ]
+}

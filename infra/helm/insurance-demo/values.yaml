@@ -1,0 +1,10 @@
+backend:
+  image:
+    repository: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/liberty-insurance-demo-backend
+    tag: latest
+  replicas: 1
+frontend:
+  image:
+    repository: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/liberty-insurance-demo-frontend
+    tag: latest
+  replicas: 1

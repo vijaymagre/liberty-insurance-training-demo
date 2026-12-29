@@ -1,0 +1,89 @@
+{
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [
+            "AWS/ECS",
+            "CPUUtilization",
+            "ClusterName",
+            "insurance-demo-cluster",
+            "ServiceName",
+            "frontend"
+          ],
+          [
+            ".",
+            "MemoryUtilization",
+            ".",
+            ".",
+            ".",
+            "frontend"
+          ]
+        ],
+        "period": 300,
+        "stat": "Average",
+        "region": "ap-south-1",
+        "title": "ECS Frontend CPU and Memory"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "RequestCount",
+            "LoadBalancer",
+            "REPLACE_WITH_ALB_FULL_NAME"
+          ],
+          [
+            ".",
+            "HTTPCode_Target_5XX_Count",
+            ".",
+            "."
+          ]
+        ],
+        "period": 300,
+        "stat": "Sum",
+        "region": "ap-south-1",
+        "title": "ALB Requests and 5xx"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [
+            "AWS/RDS",
+            "CPUUtilization",
+            "DBInstanceIdentifier",
+            "insurance-demo-postgres"
+          ],
+          [
+            ".",
+            "DatabaseConnections",
+            ".",
+            "."
+          ]
+        ],
+        "period": 300,
+        "stat": "Average",
+        "region": "ap-south-1",
+        "title": "RDS CPU and Connections"
+      }
+    }
+  ]
+}

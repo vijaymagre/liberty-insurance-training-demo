@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+coverage/
+
+# AWS / Ansible / backups
+ansible/inventory.ini
+*.pem
+*.key
+backups/
+.aws/
+.terraform/
+terraform.tfstate*

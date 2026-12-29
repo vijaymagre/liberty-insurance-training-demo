@@ -1,0 +1,31 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Optional internal Network Load Balancer pattern; reference only.
+Parameters:
+  VpcId: { Type: AWS::EC2::VPC::Id }
+  PrivateSubnetA: { Type: AWS::EC2::Subnet::Id }
+  PrivateSubnetB: { Type: AWS::EC2::Subnet::Id }
+Resources:
+  InternalNlb:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: insurance-demo-internal-nlb
+      Scheme: internal
+      Type: network
+      Subnets: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
+  ExampleTcpTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: insurance-demo-tcp
+      VpcId: !Ref VpcId
+      Protocol: TCP
+      Port: 8443
+      TargetType: ip
+  ExampleTcpListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref InternalNlb
+      Protocol: TCP
+      Port: 8443
+      DefaultActions: [{ Type: forward, TargetGroupArn: !Ref ExampleTcpTargetGroup }]
+Outputs:
+  InternalNlbDns: { Value: !GetAtt InternalNlb.DNSName }

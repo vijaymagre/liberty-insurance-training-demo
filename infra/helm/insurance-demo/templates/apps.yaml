@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: insurance-backend
+spec:
+  replicas: {{ .Values.backend.replicas }}
+  selector:
+    matchLabels: { app: insurance-backend }
+  template:
+    metadata:
+      labels: { app: insurance-backend }
+    spec:
+      containers:
+        - name: backend
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          ports: [{ containerPort: 4000 }]
+          env:
+            - { name: PORT, value: "4000" }
+            - name: DATABASE_URL, valueFrom: { secretKeyRef: { name: insurance-db-secret, key: DATABASE_URL } }
+            - name: JWT_SECRET, valueFrom: { secretKeyRef: { name: insurance-app-secret, key: JWT_SECRET } }
+          readinessProbe: { httpGet: { path: /api/health, port: 4000 }, initialDelaySeconds: 10 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector: { app: insurance-backend }
+  ports: [{ port: 4000, targetPort: 4000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: insurance-frontend
+spec:
+  replicas: {{ .Values.frontend.replicas }}
+  selector:
+    matchLabels: { app: insurance-frontend }
+  template:
+    metadata:
+      labels: { app: insurance-frontend }
+    spec:
+      containers:
+        - name: frontend
+          image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
+          ports: [{ containerPort: 80 }]
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 300m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: insurance-frontend
+spec:
+  selector: { app: insurance-frontend }
+  ports: [{ port: 80, targetPort: 80 }]

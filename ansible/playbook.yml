@@ -1,0 +1,85 @@
+---
+- name: Configure an Ubuntu Jenkins build host for AWS DevOps training
+  hosts: jenkins
+  become: true
+  vars:
+    jenkins_java_package: fontconfig
+  tasks:
+    - name: Update apt metadata
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+    - name: Install base tools
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+          - git
+          - unzip
+          - jq
+          - python3
+          - python3-pip
+          - docker.io
+          - "{{ jenkins_java_package }}"
+          - openjdk-21-jre
+        state: present
+    - name: Enable Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+    - name: Add Ubuntu login user to Docker group
+      ansible.builtin.user:
+        name: ubuntu
+        groups: docker
+        append: true
+    - name: Install AWS CLI v2 if absent
+      ansible.builtin.shell: |
+        set -e
+        if ! command -v aws >/dev/null 2>&1; then
+          cd /tmp
+          curl -fsSLo awscliv2.zip https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip
+          unzip -q -o awscliv2.zip
+          ./aws/install
+          rm -rf aws awscliv2.zip
+        fi
+      args:
+        creates: /usr/local/bin/aws
+    - name: Install kubectl if absent
+      ansible.builtin.shell: |
+        set -e
+        curl -fsSLo /usr/local/bin/kubectl https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl
+        chmod +x /usr/local/bin/kubectl
+      args:
+        creates: /usr/local/bin/kubectl
+    - name: Install Helm if absent
+      ansible.builtin.shell: |
+        set -e
+        curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+      args:
+        creates: /usr/local/bin/helm
+    - name: Install Trivy repository key
+      ansible.builtin.shell: |
+        set -e
+        install -d -m 0755 /usr/share/keyrings
+        curl -fsSL https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor -o /usr/share/keyrings/trivy.gpg
+        echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" > /etc/apt/sources.list.d/trivy.list
+        apt-get update
+      args:
+        creates: /etc/apt/sources.list.d/trivy.list
+    - name: Install Trivy
+      ansible.builtin.apt:
+        name: trivy
+        state: present
+    - name: Show installed tool versions
+      ansible.builtin.shell: |
+        docker --version
+        aws --version
+        kubectl version --client
+        helm version --short
+        trivy --version
+      register: tool_versions
+      changed_when: false
+    - name: Print tool versions
+      ansible.builtin.debug:
+        var: tool_versions.stdout_lines

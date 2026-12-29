@@ -1,0 +1,1 @@
+-- Demo users and sample policies are seeded by backend/src/server.js after DB readiness.

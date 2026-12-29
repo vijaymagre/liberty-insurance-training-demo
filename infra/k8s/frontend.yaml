@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: insurance-frontend
+  namespace: insurance-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: insurance-frontend }
+  template:
+    metadata:
+      labels: { app: insurance-frontend }
+    spec:
+      containers:
+        - name: frontend
+          image: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/liberty-insurance-demo-frontend:latest
+          ports: [{ containerPort: 80 }]
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 300m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: insurance-frontend
+  namespace: insurance-demo
+spec:
+  selector: { app: insurance-frontend }
+  ports: [{ port: 80, targetPort: 80 }]
+  type: ClusterIP
