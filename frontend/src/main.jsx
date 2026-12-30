@@ -92,7 +92,21 @@ function SiteHeader() {
         <Link className="nav-simple" to="/risk-engineering">Risk Engineering</Link>
       </nav>
       <div className="account-actions">
-        {user ? <><Link className="account-link" to="/dashboard"><LayoutDashboard size={16}/> My Account</Link><button className="account-link" onClick={() => { signOut(); navigate('/'); }}><LogOut size={15}/> Logout</button></> :
+        {user ? <>
+  <Link className="account-link" to="/dashboard">
+    <LayoutDashboard size={16}/> My Account
+  </Link>
+
+  {user.role === 'admin' && (
+    <Link className="account-link" to="/admin/contact-requests">
+      <ClipboardList size={16}/> Contact Requests
+    </Link>
+  )}
+
+  <button className="account-link" onClick={() => { signOut(); navigate('/'); }}>
+    <LogOut size={15}/> Logout
+  </button>
+</> :
           <button className="account-link" onClick={() => navigate('/login')}><UserRound size={16}/> Login / Register</button>}
       </div>
     </header>
@@ -229,7 +243,98 @@ function DashboardPage() {
   </main></>;
 }
 
+function AdminContactRequestsPage() {
+  const { user, token } = useAuth();
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!token || user?.role !== 'admin') {
+      setLoading(false);
+      return;
+    }
+
+    api('/api/admin/contact-requests', {}, token)
+      .then(data => setRequests(data.requests || []))
+      .catch(err => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [token, user]);
+
+  if (!user) {
+    return (
+      <main className="auth-wrap">
+        <div className="auth-card">
+          <h2>Admin Login Required</h2>
+          <Link className="btn-orange full" to="/login">Login</Link>
+        </div>
+      </main>
+    );
+  }
+
+  if (user.role !== 'admin') {
+    return (
+      <main className="auth-wrap">
+        <div className="auth-card">
+          <h2>Access Denied</h2>
+          <p>Admin access is required.</p>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <>
+      <PageBanner title="Contact Requests" crumb="Admin Dashboard" />
+      <main className="content-section inner-content">
+        <section className="dashboard-panel">
+          <h2>Customer Contact Requests</h2>
+
+          {loading && <p>Loading requests...</p>}
+          {error && <p>{error}</p>}
+
+          {!loading && !error && requests.length === 0 && (
+            <p>No contact requests found.</p>
+          )}
+
+          {!loading && requests.length > 0 && (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Subject</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {requests.map(request => (
+                    <tr key={request.id}>
+                      <td>{request.id}</td>
+                      <td>{request.name}</td>
+                      <td>{request.email}</td>
+                      <td>{request.subject}</td>
+                      <td>{request.message}</td>
+                      <td>{request.status}</td>
+                      <td>{new Date(request.created_at).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </main>
+    </>
+  );
+}
+
 function ProductPage({type}) {
+
   const config={
     motor:{title:'Motor Insurance',sub:'Choose a sample motor insurance product.',items:[['Private Car Package Policy','Illustrative coverage for a private car.'],['Two Wheeler Package Policy','Illustrative two-wheeler coverage.'],['Two Wheeler Multi Year Policy','Sample multi-year policy information.']]},
     health:{title:'Health Insurance',sub:'Explore the sample health insurance catalogue.',items:[['Liberty Health Eterna Policy','Sample individual and family health plan.'],['Liberty Health Connect Policy','Illustrative health insurance information.'],['Health Connect Supra Policy','Sample additional coverage option.'],['Individual Personal Accident Policy','Illustrative personal accident cover.'],['Janta Personal Accident Insurance Policy','Sample accident policy information.']]},
@@ -357,6 +462,7 @@ function App() {
     <Route path="/forgot-password" element={<ForgotPasswordPage/>}/>
     <Route path="/forgot-username" element={<ForgotUsernamePage/>}/>
     <Route path="/dashboard" element={<DashboardPage/>}/>
+    <Route path="/admin/contact-requests" element={<AdminContactRequestsPage/>}/>
     <Route path="/motor-insurance" element={<ProductPage type="motor"/>}/>
     <Route path="/health-insurance" element={<ProductPage type="health"/>}/>
     <Route path="/commercial-insurance" element={<ProductPage type="commercial"/>}/>

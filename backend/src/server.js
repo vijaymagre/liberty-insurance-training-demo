@@ -223,6 +223,18 @@ app.get('/api/admin/summary',auth,adminOnly,asyncRoute(async(_req,res)=>{
 }));
 
 
+app.get('/api/admin/contact-requests',auth,adminOnly,asyncRoute(async(_req,res)=>{
+  const result = await pool.query(
+    `SELECT id,name,email,subject,message,status,created_at
+     FROM contact_requests
+     ORDER BY created_at DESC
+     LIMIT 100`
+  );
+
+  res.json({requests:result.rows});
+}));
+
+
 // Public branch directory for the training portal. Addresses are illustrative, not official branch listings.
 const demoBranches = [
   { id: 1, city: 'Mumbai', name: 'Mumbai Training Branch', address: 'Business District, Mumbai, Maharashtra', pincode: '400013', phone: '1800-000-0000' },
