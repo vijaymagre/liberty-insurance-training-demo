@@ -13,3 +13,26 @@ backups/
 .aws/
 .terraform/
 terraform.tfstate*
+
+# Terraform sensitive files
+*.tfvars
+!terraform.tfvars.example
+*.tfplan
+crash.log
+crash.*.log
+
+# Local environment files
+.env.*
+!.env.example
+# Terraform local files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+*.tfplan
+tfplan
+ec2-plan
+liberty-infra-plan
+crash.log
+crash.*.log
